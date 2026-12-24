@@ -56,7 +56,7 @@ jobs:
       - name: Collect the installers
         run: |
           mkdir out
-          find . -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) -exec cp {} out/ \;
+          find . -path '*/release/bundle/*' -type f -not -name 'linuxdeploy*' \( -name '*-setup.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) -exec cp {} out/ \;
           ls -l out; test -n "$(ls out)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -67,6 +67,9 @@ jobs:
           retention-days: 3
   publish:
     needs: build
+    # A system whose build failed or never got a machine is left out. Without
+    # the Windows installer the first step below stops the release.
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
