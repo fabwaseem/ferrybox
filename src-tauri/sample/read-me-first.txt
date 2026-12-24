@@ -1,0 +1,12 @@
+These are practice files.
+
+They live in a folder on this PC, not on a real server. Ferrybox slows them
+down so you can watch a transfer, pause it and carry on.
+
+Things to try:
+  1. Drag the "public" folder to the other pane.
+  2. Pause backups/practice-1.bin halfway, then resume it.
+  3. Edit public/js/menu.js and save it.
+  4. Change a downloaded file, then compare the two folders with Sync.
+
+Delete this site from the site list whenever you like.

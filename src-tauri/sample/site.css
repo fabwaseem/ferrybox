@@ -1,0 +1,20 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 Waseem Anjum
+ */
+:root {
+  --water: #1f5f78;
+  --fog: #e6ecec;
+}
+
+body {
+  margin: 3rem auto;
+  max-width: 40rem;
+  color: var(--water);
+  background: var(--fog);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+img {
+  width: 100%;
+}

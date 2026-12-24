@@ -1,0 +1,349 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 Waseem Anjum
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/sofia-sans";
+@import "@fontsource-variable/sofia-sans-condensed";
+
+:root {
+  --quay: #dfe7e7;
+  --deck: #f2f6f5;
+  --sheet: #fcfdfc;
+  --hover: #e2ebea;
+  --line: #c3d0d1;
+  --edge: #7d939a;
+  --ink: #0e2a36;
+  --ink-soft: #4a626c;
+  --water: #1c5d75;
+  --water-deep: #164b5f;
+  --on-water: #ffffff;
+  --picked: #c5dde4;
+  --picked-dim: #dbe5e6;
+  --channel: #bdd3d9;
+  --signal: #e2571e;
+  --signal-wake: #f0b79d;
+  --on-signal: #1c0c04;
+  --kelp: #24704f;
+  --kelp-bed: #d9ebe0;
+  --flag: #815c00;
+  --flag-bed: #f6ecd0;
+  --buoy: #b0291f;
+  --buoy-bed: #f8e1dc;
+  --shadow: 0 12px 32px rgb(14 42 54 / 0.22), 0 2px 6px rgb(14 42 54 / 0.12);
+  --scrim: rgb(14 42 54 / 0.34);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --quay: #0b222d;
+  --deck: #102d3a;
+  --sheet: #163846;
+  --hover: #1a3e4d;
+  --line: #28505f;
+  --edge: #5d808d;
+  --ink: #e0eaea;
+  --ink-soft: #9ab3bb;
+  --water: #79c2d9;
+  --water-deep: #97d3e6;
+  --on-water: #0a2029;
+  --picked: #235a6e;
+  --picked-dim: #1f4351;
+  --channel: #14404f;
+  --signal: #ff7f45;
+  --signal-wake: #7a4a37;
+  --on-signal: #210d03;
+  --kelp: #74c9a0;
+  --kelp-bed: #1b4438;
+  --flag: #ecc566;
+  --flag-bed: #35371f;
+  --buoy: #ff9384;
+  --buoy-bed: #43292b;
+  --shadow: 0 14px 36px rgb(2 12 17 / 0.6), 0 2px 6px rgb(2 12 17 / 0.4);
+  --scrim: rgb(3 16 22 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-quay: var(--quay);
+  --color-deck: var(--deck);
+  --color-sheet: var(--sheet);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-water: var(--water);
+  --color-water-deep: var(--water-deep);
+  --color-on-water: var(--on-water);
+  --color-picked: var(--picked);
+  --color-picked-dim: var(--picked-dim);
+  --color-channel: var(--channel);
+  --color-signal: var(--signal);
+  --color-kelp: var(--kelp);
+  --color-kelp-bed: var(--kelp-bed);
+  --color-flag: var(--flag);
+  --color-flag-bed: var(--flag-bed);
+  --color-buoy: var(--buoy);
+  --color-buoy-bed: var(--buoy-bed);
+  --font-sans: "Sofia Sans Variable", "Segoe UI", sans-serif;
+  --font-condensed: "Sofia Sans Condensed Variable", "Arial Narrow", sans-serif;
+  --shadow-float: var(--shadow);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    background: var(--quay);
+    color: var(--ink);
+    font: 420 13.5px / 20px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--water);
+    outline-offset: 1px;
+  }
+  button:active:not(:disabled),
+  [role="tab"]:active,
+  [role="radio"]:active {
+    filter: brightness(0.93);
+  }
+  /* Something is going on: a small ferry line runs under the button. */
+  button[aria-busy="true"] {
+    position: relative;
+    overflow: hidden;
+    cursor: progress;
+  }
+  button[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    height: 2px;
+    background: currentcolor;
+    animation: ferry 900ms ease-in-out infinite alternate;
+  }
+  @keyframes ferry {
+    to {
+      transform: translateX(150%);
+    }
+  }
+  ::selection {
+    background: var(--picked);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+  }
+}
+
+@layer components {
+  .manifest {
+    font-family: var(--font-condensed);
+    font-size: 14px;
+    font-weight: 440;
+    letter-spacing: 0.005em;
+  }
+  .small {
+    font: 500 12.5px / 16px var(--font-condensed);
+    letter-spacing: 0.01em;
+  }
+  .heading {
+    font: 620 15px / 20px var(--font-sans);
+  }
+  .title {
+    font: 650 19px / 26px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .readable {
+    user-select: text;
+  }
+
+  .float {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    transition:
+      opacity 140ms ease-out,
+      transform 140ms ease-out;
+  }
+  .float[data-starting-style],
+  .float[data-ending-style] {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  .scrim {
+    background: var(--scrim);
+    transition: opacity 140ms;
+  }
+  .scrim[data-starting-style],
+  .scrim[data-ending-style] {
+    opacity: 0;
+  }
+
+  /* The crossing */
+  .channel {
+    container-type: inline-size;
+    background:
+      radial-gradient(12px 3px at 12px 100%, transparent 96%, color-mix(in oklab, var(--water) 16%, transparent) 100%) 0
+      0 / 24px 12px,
+      var(--channel);
+  }
+  .crate {
+    --w: 208px;
+    width: var(--w);
+    transform: translateX(calc((100cqw - var(--w)) * var(--at)));
+    transition: transform 200ms linear;
+    color: var(--on-signal);
+    background:
+      repeating-linear-gradient(90deg, rgb(28 12 4 / 0.16) 0 1px, transparent 1px 5px) left / 11px 100% no-repeat,
+      repeating-linear-gradient(90deg, rgb(28 12 4 / 0.16) 0 1px, transparent 1px 5px) right / 11px 100% no-repeat,
+      var(--signal);
+  }
+  .crate.moored {
+    color: var(--ink);
+    background: var(--deck);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  .wake {
+    background: var(--signal-wake);
+    transform-origin: left;
+    transform: scaleX(var(--at));
+    transition: transform 200ms linear;
+  }
+  .wake.back {
+    transform-origin: right;
+  }
+
+  .pane {
+    container-type: inline-size;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px 118px 84px;
+  }
+  .cols.no-mode {
+    grid-template-columns: minmax(0, 1fr) 76px 118px;
+  }
+  @container (width < 460px) {
+    .cols,
+    .cols.no-mode {
+      grid-template-columns: minmax(0, 1fr) 76px 118px;
+    }
+    .col-mode {
+      display: none;
+    }
+  }
+  @container (width < 350px) {
+    .cols,
+    .cols.no-mode {
+      grid-template-columns: minmax(0, 1fr) 76px;
+    }
+    .col-date {
+      display: none;
+    }
+  }
+
+  .code .hljs-comment,
+  .code .hljs-quote {
+    color: var(--ink-soft);
+  }
+  .code .hljs-keyword,
+  .code .hljs-selector-tag,
+  .code .hljs-tag,
+  .code .hljs-name {
+    color: var(--water);
+  }
+  .code .hljs-string,
+  .code .hljs-attr,
+  .code .hljs-addition {
+    color: var(--kelp);
+  }
+  .code .hljs-number,
+  .code .hljs-literal,
+  .code .hljs-type,
+  .code .hljs-built_in,
+  .code .hljs-title {
+    color: var(--flag);
+  }
+  .code .hljs-deletion,
+  .code .hljs-meta {
+    color: var(--buoy);
+  }
+  .checks {
+    background: repeating-conic-gradient(var(--deck) 0 25%, var(--quay) 0 50%) 0 0 / 20px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every other rule */
+    transition-duration: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above */
+    animation-duration: 0s !important;
+  }
+}
+
+/* Ferrybox has its own button for showing a password. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* Status colours are too faint on the selection; the icon and the words still tell them apart. */
+[aria-selected="true"] :is(.text-buoy, .text-flag, .text-kelp, .text-water) {
+  color: var(--ink);
+}
+
+/* Quiet text would be too quiet on a selected row. */
+.bg-picked .text-soft,
+.bg-picked-dim .text-soft {
+  color: var(--ink);
+}
+
+/* Windows contrast themes drop backgrounds, so state needs an outline. */
+@media (forced-colors: active) {
+  /* Filled, so it cannot be taken for the focus ring. */
+  [aria-selected="true"],
+  [aria-current="page"] {
+    forced-color-adjust: none;
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every utility class */
+    background: Highlight !important;
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every utility class */
+    color: HighlightText !important;
+  }
+  [aria-selected="true"] *,
+  [aria-current="page"] * {
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every utility class */
+    color: HighlightText !important;
+  }
+  .crate,
+  .wake {
+    border: 1px solid CanvasText;
+  }
+}

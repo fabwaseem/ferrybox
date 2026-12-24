@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "from": "/timetable", "to": "/departures", "status": 301 },
+    { "from": "/tickets-old", "to": "/tickets", "status": 302 }
+  ]
+}

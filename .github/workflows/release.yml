@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Waseem Anjum
+# A version tag builds the installers and publishes the release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    name: Build on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    # Windows must succeed. Other systems are left out if they do not build or start.
+    continue-on-error: ${{ !startsWith(matrix.runner, 'windows') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ["windows-2025", "ubuntu-24.04"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install -g pnpm@12
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev \
+            libssl-dev libasound2-dev libdbus-1-dev libayatana-appindicator3-dev patchelf rpm xvfb xauth xdg-utils
+      - run: pnpm install --frozen-lockfile
+      - name: Project setup
+        run: if [ -f scripts/ci-setup.sh ]; then bash scripts/ci-setup.sh; fi
+      - name: Build
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          case "$RUNNER_OS" in Windows) b=nsis ;; Linux) b=appimage,deb,rpm ;; macOS) b=app,dmg ;; esac
+          pnpm tauri build --bundles "$b"
+      - name: The app starts and stays open
+        run: |
+          x=""; [ "$RUNNER_OS" = Windows ] && x=.exe
+          app=$(find . -path '*/release/ferrybox'"$x" -type f -not -path '*/bundle/*' -not -path '*/node_modules/*' | head -1)
+          test -n "$app"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run --auto-servernum "$app" & else "$app" & fi
+          pid=$!; sleep 15; kill -0 "$pid"; kill "$pid" || true
+      - name: Collect the installers
+        run: |
+          mkdir out
+          find . -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) -exec cp {} out/ \;
+          ls -l out; test -n "$(ls out)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.runner }}
+          path: out/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installers-*
+          path: files
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls files/*-setup.exe
+          (cd files && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
+          v="${GITHUB_REF_NAME#v}"
+          {
+            awk -v v="## [$v]" 'index($0, v) == 1 {on=1; next} /^## \[|^\[/ {on=0} on' CHANGELOG.md
+            printf '\n**These files are not signed, so your system will warn you when you open them.** Check a download against `SHA256SUMS.txt`.\n'
+            if ls files | grep -qE '\.(dmg|deb|AppImage|rpm)$'; then printf '\nThe Linux and macOS files were built and started by machine only. No person has tried them yet.\n'; fi
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "Ferrybox $v" --notes-file notes.md
